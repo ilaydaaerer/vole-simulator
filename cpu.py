@@ -1,6 +1,6 @@
 class CPU:
     def __init__(self, memory):
-        # Arkadasinin yazdigi Memory nesnesini CPU'ya bagliyoruz
+        # Arkadasimın yazdigi Memory nesnesini CPU'ya bagliyorum
         self.memory = memory
         
         # R0'dan RF'ye kadar 16 adet 1 baytlik register (baslangicta hepsi 0)
