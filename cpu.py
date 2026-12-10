@@ -43,4 +43,21 @@ class CPU:
         self.fetch()
         self.step_count += 1
 
-        # 2. Decode ve Execute asamalari (Sonraki adimda op-code 4, 5, 7, 8, 9, A, B, C eklenecek)
+        # 2. Decode: 4 haneli komutu parcalara ayirdim
+        opcode = (self.ir >> 12) & 0xF
+        r = (self.ir >> 8) & 0xF
+        s = (self.ir >> 4) & 0xF
+        t = self.ir & 0xF
+        xy = self.ir & 0xFF
+
+        # 3. Execute: Temel kontrol ve kopyalama komutlari  
+        if opcode == 0x0:
+            self.halted = True
+            return "INVALID INSTRUCTION"
+
+        elif opcode == 0x4:
+            self.registers[s] = self.registers[r]
+
+        elif opcode == 0xC:
+            self.halted = True
+            return "HALT"
