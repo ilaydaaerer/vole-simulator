@@ -76,3 +76,52 @@ class Memory:
             return True
         except ValueError:
             return False
+def execute_memory_io(opcode, r, s, t, xy, registers, memory, float_to_str_func=None):
+    """
+    Rol A: 1, 2, 3, D, E bellek komutlari ile F yazdirma komutunu calistirir.
+    """
+    output = None
+
+    if opcode == 0x1:
+        # 1RXY: XY bellek adresindeki degeri R yazmacina yukle
+        registers[r] = memory.read_byte(xy)
+
+    elif opcode == 0x2:
+        # 2RXY: XY sayisini dogrudan R yazmacina yukle
+        registers[r] = xy
+
+    elif opcode == 0x3:
+        # 3RXY: R yazmacindaki degeri XY bellek adresine kaydet
+        memory.write_byte(xy, registers[r])
+
+    elif opcode == 0xD:
+        # DR0S: Adresi S (t) yazmacinda bulunan bellek hucresindeki degeri R'ye yukle
+        addr = registers[t]
+        registers[r] = memory.read_byte(addr)
+
+    elif opcode == 0xE:
+        # ER0S: R yazmacindaki degeri, adresi S (t) yazmacinda bulunan hucreye kaydet
+        addr = registers[t]
+        memory.write_byte(addr, registers[r])
+
+    elif opcode == 0xF:
+        # FR0X: R yazmacini X (t) moduna gore yazdir
+        val = registers[r]
+        if t == 0:
+            # Iki basamakli hex (ornek: 0C)
+            output = f"{val:02X}"
+        elif t == 1:
+            # Isaretli onluk tam sayi (two's complement)
+            signed_val = val - 256 if val >= 128 else val
+            output = str(signed_val)
+        elif t == 2:
+            # ASCII karakteri
+            output = chr(val)
+        elif t == 3:
+            # 8-bit kayan nokta (Rol C fonksiyonu geldiginde baglanacak)
+            if float_to_str_func:
+                output = float_to_str_func(val)
+            else:
+                output = f"{val:02X}"
+
+    return output
