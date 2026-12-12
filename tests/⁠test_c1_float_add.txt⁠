@@ -1,0 +1,6 @@
+; C1: Float8 normal toplama (1.0 + 1.0 = 2.0) ve X=3 cikti testi
+00: 2058 ; R0 <- 0x58 (1.0)
+02: 2158 ; R1 <- 0x58 (1.0)
+04: 6201 ; R2 <- R0 + R1 (float8)
+06: F203 ; R2 yazmacini kayan nokta (X=3) olarak yazdir
+08: C000 ; HALT
