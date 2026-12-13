@@ -38,26 +38,30 @@ def parse_args(args):
     return filepath, trace_mode, start_addr
 
 
-def print_final_state(cpu, memory, initial_cells):
-    # Program bittikten sonra R0-RF yazmaclarinin son halini ve degisen bellek hucrelerini yazdirir
-    print("\n--- FINAL STATE ---")
+def print_final_state(cpu, memory, initial_cells, halt_reason):
+    # Program bittikten sonra durma nedenini, yazmaclari ve degisen bellek hucrelerini yazdirir
+    print("\nFINAL STATE:")
+    print(f"{halt_reason} at PC={cpu.pc:02X}")
 
-    # Yazmaclari iki satir halinde (R0-R7 ve R8-RF) 2 basamakli hex olarak ekrana bas
-    row1 = " ".join(f"R{r:X}:{cpu.registers[r]:02X}" for r in range(8))
-    row2 = " ".join(f"R{r:X}:{cpu.registers[r]:02X}" for r in range(8, 16))
+    print("REGISTERS:")
+    # Yazmaclari iki satir halinde (R0-R7 ve R8-RF) R0=00 formatinda ekrana bas
+    row1 = " ".join(f"R{r:X}={cpu.registers[r]:02X}" for r in range(8))
+    row2 = " ".join(f"R{r:X}={cpu.registers[r]:02X}" for r in range(8, 16))
     print(row1)
     print(row2)
 
-    # Program baslamadan onceki bellek ile son hali karsilastirip degisen hucreleri bul
+    print("MEMORY:")
+    # Program baslamadan onceki bellek ile son hali karsilastirip degisen hucreleri listele
     changed = []
     for addr in range(256):
         if memory.cells[addr] != initial_cells[addr]:
-            changed.append(f"[{addr:02X}]:{memory.cells[addr]:02X}")
+            changed.append(f"[{addr:02X}]={memory.cells[addr]:02X}")
 
     if changed:
-        print("Changed Memory:", " ".join(changed))
+        for item in changed:
+            print(item)
     else:
-        print("Changed Memory: None")
+        print("None")
 
 
 def main():
@@ -83,7 +87,7 @@ def main():
     cpu.pc = start_addr
 
     outputs = []
-    print("--- EXECUTION ---")
+    halt_reason = "HALT"
 
     # CPU durana kadar (HALT veya hata) komut dongusunu calistir
     while not cpu.halted:
@@ -92,22 +96,24 @@ def main():
 
         # --trace parametresi verildiyse her adimda PC ve calisan komutu (IR) goster
         if trace_mode:
-            print(f"Step {cpu.step_count:03d} | PC:{current_pc:02X} | IR:{cpu.ir:04X}")
+            print(f"TRACE | Step {cpu.step_count:03d} | PC={current_pc:02X} | IR={cpu.ir:04X}")
 
-        # F komutu cikti urettiyse listeye ekle, durma sinyali geldiyse ekrana bilgi ver
+        # F komutu cikti urettiyse listeye ekle, durma sinyali geldiyse nedenini kaydet
         if isinstance(status, dict) and "output" in status and status["output"] is not None:
-            outputs.append(status["output"])
-        elif isinstance(status, str) and status in ("HALT", "INVALID INSTRUCTION", "STEP LIMIT REACHED"):
-            print(f"Program durdu: {status}")
+            outputs.append(str(status["output"]))
+        elif isinstance(status, str) and status in ("HALT", "INVALID INSTRUCTION", "STEP LIMIT REACHED", "FLOAT OVERFLOW"):
+            halt_reason = status
 
-    # Program boyunca F komutuyla uretilen ciktilari yazdir
+    # Program boyunca uretilen ciktilari yazdir (cikti yoksa None bas)
+    print("OUTPUT:")
     if outputs:
-        print("\n--- OUTPUT ---")
         for out in outputs:
             print(out)
+    else:
+        print("None")
 
     # En sonda tum yazmaclarin ve degisen bellegin son durumunu bas
-    print_final_state(cpu, memory, initial_cells)
+    print_final_state(cpu, memory, initial_cells, halt_reason)
 
 
 if __name__ == "__main__":
