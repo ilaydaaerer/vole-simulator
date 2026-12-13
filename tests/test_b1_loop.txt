@@ -1,0 +1,9 @@
+; Role B Test 1: Loop using opcode B and signed addition
+00: 2003 ; R0 = 03 (hedef sayac)
+02: 2100 ; R1 = 00 (baslangic sayaci)
+04: 2201 ; R2 = 01 (artis miktari)
+06: B10C ; Eger R1 == R0 ise 0C adresine atla
+08: 5112 ; R1 = R1 + R2
+0A: B006 ; Kosulsuz olarak 06 adresine don
+0C: F101 ; R1 degerini isaretli onluk olarak yazdir (3)
+0E: C000 ; HALT
