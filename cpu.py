@@ -123,7 +123,7 @@ class CPU:
             ovf_text = " [OVERFLOW]" if overflow else ""
             self.last_trace = f"{desc} | R{r:X}={result:02X}{ovf_text}"
 
-                elif opcode == 0x6:
+        elif opcode == 0x6:
             if add_float8 is not None:
                 try:
                     res = add_float8(self.registers[s], self.registers[t])
