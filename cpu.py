@@ -1,10 +1,11 @@
 from memory import execute_memory_io
 
 try:
-    from float8 import add_float8, float8_to_str
+    from float8 import add_float8, decode_float8_to_float as float8_to_str, FloatOverflowError
 except ImportError:
     add_float8 = None
     float8_to_str = None
+    FloatOverflowError = Exception
 
 
 class CPU:
@@ -122,10 +123,11 @@ class CPU:
             ovf_text = " [OVERFLOW]" if overflow else ""
             self.last_trace = f"{desc} | R{r:X}={result:02X}{ovf_text}"
 
-        elif opcode == 0x6:
+                elif opcode == 0x6:
             if add_float8 is not None:
-                res, overflow = add_float8(self.registers[s], self.registers[t])
-                if overflow:
+                try:
+                    res = add_float8(self.registers[s], self.registers[t])
+                except FloatOverflowError:
                     self.pc = instr_pc
                     self.halted = True
                     self.last_trace = f"{desc} | FLOAT OVERFLOW"
